@@ -1,92 +1,45 @@
 (ns portfolio.sections.cv
-  "CV section logic — handles Convex subscriptions and timeline transformations.
-   Ported from src/lib/sections/CvSection.svelte"
-  (:require [portfolio.convex.client :as convex]
-            [portfolio.data.cv :as cv]))
+  "CV section — Timeline and Resume"
+  {:electric true}
+  (:require [electric.compiler :as e]
+            [portfolio.db.queries :as db]))
 
-(js* "import { api } from '$lib/app-shims';")
+(set! *electric* true)
 
-(defn format-date-range [start end]
-  "Formats a date range string."
-  (let [fmt (fn [d]
-              (if (or (nil? d) (= d "present"))
-                "Present"
-                (let [date (js/Date. d)]
-                  (.toLocaleDateString date "en-US" #js {:year "numeric" :month "short"}))))]
-    (str (fmt start) " — " (fmt end))))
+(defn format-date [d]
+  (if (or (nil? d) (= d "present"))
+    "Present"
+    (let [date (if (string? d) (js/Date. d) d)]
+      (.toLocaleDateString date "en-US" #js {:year "numeric" :month "short"}))))
 
-(defn get-cv-hiccup [is-screen-pass]
-  "Returns the CV section as a Hiccup-like structure (data as code)."
-  (let [profile cv/cv-data
-        work (:workExperience profile)
-        edu (:education profile)
-        awards (:awards profile)
-        langs (:languages profile)
-        skills (:knowsAbout profile)]
-    #js [:section {:class "cv-wrapper"}
-         [:header {:class "cv-header"}
-          [:h1 {:class "cv-name"} (:name profile)]
-          [:p {:class "cv-title"} (:jobTitle profile)]
-          [:p {:class "cv-summary"} (:summary profile)]
-          [:div {:class "cv-meta"}
-           [:span {:class "cv-meta-item"} (:location profile)]
-           [:span {:class "cv-meta-item"} [:a {:href (str "mailto:" (:email profile))} (:email profile)]]
-           [:span {:class "cv-meta-item"} [:a {:href (:url profile) :target "_blank"} (:url profile)]]]]
-
-         ;; Experience
-         [:div {:class "cv-section"}
-          [:h2 {:class "cv-section-title"} "Experience"]
-          (into [:div {:class "cv-entries"}]
-                (map (fn [entry]
-                       [:div {:class "cv-entry"}
-                        [:div {:class "cv-entry-header"}
-                         [:h3 {:class "cv-entry-title"}
-                          (if (:url entry)
-                            [:a {:href (:url entry) :target "_blank"} (:title entry)]
-                            (:title entry))]
-                         [:span {:class "cv-entry-dates"} (format-date-range (:startDate entry) (:endDate entry))]]
-                        [:div {:class "cv-entry-org"}
-                         [:span (:organization entry)]
-                         (when (:location entry) [:span {:class "cv-entry-location"} (:location entry)])]
-                        (when (not is-screen-pass)
-                          [:div
-                           [:p {:class "cv-entry-description"} (:description entry)]
-                           (when (seq (:highlights entry))
-                             (into [:ul {:class "cv-entry-highlights"}]
-                                   (map (fn [hl] [:li hl]) (:highlights entry))))])])
-                     work))]
-
-         ;; Education
-         [:div {:class "cv-section"}
-          [:h2 {:class "cv-section-title"} "Education"]
-          (into [:div {:class "cv-entries"}]
-                (map (fn [entry]
-                       [:div {:class "cv-entry"}
-                        [:div {:class "cv-entry-header"}
-                         [:h3 {:class "cv-entry-title"} (:title entry)]
-                         [:span {:class "cv-entry-dates"} (format-date-range (:startDate entry) (:endDate entry))]]
-                        [:div {:class "cv-entry-org"}
-                         [:span (:organization entry)]]])
-                     edu))]
-
-         ;; Languages
-         [:div {:class "cv-section"}
-          [:h2 {:class "cv-section-title"} "Languages"]
-          (into [:div {:class "cv-languages"}]
-                (map (fn [lang]
-                       [:span {:class "cv-lang"} (:name lang) " " [:span {:class "cv-lang-level"} (str "(" (:level lang) ")")]])
-                     langs))]
-
-         ;; Skills
-         [:div {:class "cv-section"}
-          [:h2 {:class "cv-section-title"} "Skills"]
-          (into [:div {:class "cv-skills"}]
-                (map (fn [skill] [:span {:class "cv-skill-tag"} (:name skill)])
-                     skills))]]))
-
-(defn setup-cv-subscriptions [client on-data]
-  "Sets up Convex subscription for the CV section."
-  (let [api (js* "api")]
-    (.onUpdate client (aget api "cv" "getVisibleCV") #js {}
-               (fn [data] (when on-data (on-data data))))))
-
+(defn cv-section []
+  (e/client
+    (let [cv (e/server (db/get-cv-data))]
+      (e/div {:class "max-w-4xl mx-auto p-8 md:p-16"}
+        ;; Header
+        (e/header {:class "mb-16 border-b border-white/10 pb-8"}
+          (e/h1 {:class "text-5xl font-black uppercase tracking-tighter mb-4"} (or (:cv/name cv) "NAME_NOT_FOUND"))
+          (e/p {:class "text-xl font-mono text-gray-500 uppercase tracking-widest"} (or (:cv/title cv) "TITLE_NOT_FOUND"))
+          (e/p {:class "mt-6 text-lg text-gray-400 max-w-2xl leading-relaxed"} (:cv/bio cv)))
+        
+        ;; Experience Placeholder
+        (e/section {:class "mb-16"}
+          (e/h2 {:class "text-xs font-mono text-gray-500 uppercase tracking-[0.3em] mb-8"} "Professional Experience")
+          (e/div {:class "space-y-12"}
+            (e/div {:class "group"}
+              (e/div {:class "flex justify-between items-baseline mb-2"}
+                (e/h3 {:class "text-2xl font-bold uppercase"} "Senior Design Engineer")
+                (e/span {:class "font-mono text-sm text-gray-600"} "2022 — PRESENT"))
+              (e/p {:class "text-gray-400"} "Leading the development of the Designer's OS and spatial interface research.")
+              (e/div {:class "mt-4 flex gap-2"}
+                (e/span {:class "text-[10px] px-2 py-1 bg-white/5 border border-white/10 text-gray-500 font-mono"} "CLOJURE")
+                (e/span {:class "text-[10px] px-2 py-1 bg-white/5 border border-white/10 text-gray-500 font-mono"} "THREE.JS")
+                (e/span {:class "text-[10px] px-2 py-1 bg-white/5 border border-white/10 text-gray-500 font-mono"} "WASM")))))
+        
+        ;; Skills
+        (e/section
+          (e/h2 {:class "text-xs font-mono text-gray-500 uppercase tracking-[0.3em] mb-8"} "Technical Stack")
+          (e/div {:class "grid grid-cols-2 md:grid-cols-4 gap-4"}
+            (e/for [skill ["CLOJURE" "ELECTRIC" "XTDB" "THREE.JS" "RUST" "ADA" "POSTCSS" "WEBGL"]]
+              (e/div {:class "p-4 border border-white/5 hover:border-white/20 transition-colors text-center font-mono text-xs text-gray-400 uppercase"}
+                skill))))))))

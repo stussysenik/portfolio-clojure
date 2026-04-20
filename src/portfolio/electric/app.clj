@@ -3,68 +3,75 @@
   (:require
    [electric.compiler :as e]
    [portfolio.db.queries :as db]
-   [portfolio.sections.registry :as sections]
-   [clojure.core :as c]))
+   [portfolio.sections.registry :as registry]
+   [portfolio.sections.hero :as hero]
+   [portfolio.sections.works :as works]
+   [portfolio.sections.cv :as cv]
+   [portfolio.electric.components :as comps]
+   [clojure.string :as str]))
 
-;; Enable Electric compiler for this namespace
 (set! *electric* true)
 
-;; ---------------------------------------------------------------------------
-;; Page Components
-;; ---------------------------------------------------------------------------
-
-(defn home-page []
+(defn nav-item [label route current-page]
   (e/client
-    (let [page-state (e/atom :loading)]
-      (e/Effect
-        (fn []
-          (e/server
-            (let [items (db/get-portfolio-items)
-                  hero-config (sections/get-section "hero")]
-              (reset! page-state {:items items :hero hero-config})))
-          #()))
-      
-      (e/div {:class "min-h-screen bg-gray-900 text-white"}
-        (case @page-state
-          :loading (e/div {:class "loading"} "Loading...")
-          _ (let [{:keys [items hero]} @page-state]
-              (e/div
-                ;; Hero Section
-                (e/div {:class "hero-section"}
-                  (e/h1 {:class "text-4xl"} (:label hero)))
-                
-                ;; Portfolio Grid
-                (e/div {:class "grid grid-cols-3 gap-4 mt-8"}
-                  (e/for [item items]
-                    (e/div {:class "item-card bg-gray-800 p-4 rounded" :key (or (:id item) (:slug item))}
-                      (e/h3 (:title item))
-                      (e/p (:description item)))))))))))
+    (let [active? (= current-page (keyword (str/replace route #"^/" "")))]
+      (e/a {:href (str "#" (str/replace route #"^/" ""))
+            :class (str "px-3 py-1 text-xs font-mono uppercase tracking-widest transition-colors "
+                        (if active? "text-white border-b border-white" "text-gray-500 hover:text-white"))}
+        label))))
 
-(defn inspector-page []
+(defn os-shell [page-content current-page]
   (e/client
-    (e/div {:class "inspector-page"}
-      (e/h1 "Inspector")
-      (e/p "View raw data and edit the system")
+    (e/div {:class "min-h-screen flex flex-col"}
+      ;; Top Bar
+      (e/header {:class "fixed top-0 w-full z-40 bg-black/80 backdrop-blur-md border-b border-white/5 flex items-center justify-between px-6 py-3"}
+        (e/div {:class "flex items-center gap-8"}
+          (e/a {:href "#home" :class "font-black tracking-tighter text-xl"} "D_OS")
+          (e/nav {:class "hidden md:flex items-center gap-4"}
+            (nav-item. "Home" "/" current-page)
+            (nav-item. "Works" "/works" current-page)
+            (nav-item. "Lab" "/lab" current-page)
+            (nav-item. "Inspector" "/inspector" current-page)))
+        
+        (e/div {:class "flex items-center gap-4 font-mono text-[10px] text-gray-500"}
+          (e/span "SYSTEM_OK")
+          (e/span (str "V" (or (:system/version (e/server (db/get-system-config))) "2.0.0")))))
       
-      (e/div {:class "data-viewer"}
-        (e/h2 "Portfolio Items")
-        (e/server
-          (let [items (db/get-portfolio-items)]
-            (e/pre (pr-str items)))))))
+      ;; Main Content
+      (e/main {:class "flex-grow pt-16"}
+        page-content)
+      
+      ;; Footer / Status Bar
+      (e/footer {:class "bg-designer-gray border-t border-white/5 px-6 py-2 flex items-center justify-between text-[10px] font-mono text-gray-600"}
+        (e/div "© 2024 STUSSYSENIK")
+        (e/div {:class "flex gap-4"}
+          (e/span "BITEMPORAL: ENABLED")
+          (e/span "ELECTRIC: V3"))))))
 
-(defn lab-page []
+(defn inspector-view []
   (e/client
-    (e/div {:class "lab-page"}
-      (e/h1 "The Lab")
-      (e/p "Experimental playground")
-      
-      (e/div {:class "experiments"}
-        (e/h2 "WebGPU Test")
-        (e/div {:id "webgpu-canvas" :class "w-full h-96 bg-gray-800"})))))
-
-;; ---------------------------------------------------------------------------
-;; Main App with Routing
-;; ---------------------------------------------------------------------------
+    (e/div {:class "p-8 max-w-4xl mx-auto"}
+      (e/h2 {:class "text-3xl font-black uppercase mb-8"} "System Inspector")
+      (e/div {:class "grid grid-cols-1 md:grid-cols-2 gap-8"}
+        (e/div {:class "space-y-8"}
+          (e/section
+            (e/h3 {:class "text-xs font-mono text-gray-500 uppercase mb-4"} "Database Status")
+            (e/div {:class "bg-designer-gray p-4 border border-white/10"}
+              (e/server
+                (let [items (db/get-portfolio-items)]
+                  (e/div {:class "space-y-2"}
+                    (e/p (str "Total Items: " (count items)))
+                    (e/pre {:class "text-[10px] text-gray-400 overflow-auto max-h-40"} (pr-str items)))))))
+          
+          (e/section
+            (e/h3 {:class "text-xs font-mono text-gray-500 uppercase mb-4"} "Scratchpad")
+            [comps/scratchpad]))
+        
+        (e/div
+          (e/section
+            (e/h3 {:class "text-xs font-mono text-gray-500 uppercase mb-4"} "Time Travel")
+            (e/div {:class "bg-designer-gray p-4 border border-white/10"}
+              [comps/time-slider])))))))
 
 (defn app []
   (e/client
@@ -73,18 +80,18 @@
       (e/Effect
         (fn []
           (let [handle-nav (fn []
-                             (let [hash (-> js/window .-location .-hash (clojure.string/replace #"^#" ""))]
-                               (reset! page (keyword (or hash "home")))))]
-            (add-watch page :nav handle-nav)
+                             (let [hash (-> js/window .-location .-hash (str/replace #"^#" ""))]
+                               (reset! page (keyword (if (str/blank? hash) "home" hash)))))]
             (.addEventListener js/window "hashchange" handle-nav)
             (handle-nav)
-            #(do
-               (remove-watch page :nav)
-               (.removeEventListener js/window "hashchange" handle-nav)))))
+            #(.removeEventListener js/window "hashchange" handle-nav))))
         
-      (e/div
-        (case @page
-          :home [home-page]
-          :lab [lab-page]
-          :inspector [inspector-page]
-          [home-page])))))
+      [os-shell
+       (case @page
+         :home [hero/hero-section]
+         :works [works/works-section]
+         :cv [cv/cv-section]
+         :lab (e/div {:class "p-16"} (e/h1 "The Lab") (e/p "Experimenting with WASM and WebGPU..."))
+         :inspector [inspector-view]
+         [hero/hero-section])
+       @page])))

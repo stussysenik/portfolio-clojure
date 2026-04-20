@@ -14,8 +14,7 @@
      [:meta {:charset "utf-8"}]
      [:meta {:name "viewport" :content "width=device-width, initial-scale=1"}]
      [:title "Designer's OS - Portfolio"]
-     [:link {:rel "stylesheet" :href "/garden.css"}]
-     [:script {:src "https://cdn.tailwindcss.com"}]  ; Optional Tailwind CDN
+     [:link {:rel "stylesheet" :href "/css/main.css"}]
      [:script {:src "/threejs-bundle.js"}]]
     
     [:body

@@ -1,46 +1,59 @@
 (ns portfolio.sections.hero
-  "Hero section logic — handles Convex subscriptions and reactive data.
-   Ported from src/lib/sections/HeroSection.svelte"
-  (:require [portfolio.convex.client :as convex]
-            [portfolio.data.content :as content]))
+  "Hero section — The Designer's OS Entry Point"
+  {:electric true}
+  (:require [electric.compiler :as e]
+            [portfolio.db.queries :as db]
+            [portfolio.components.donut :as donut]))
 
-(js* "import { api } from '$lib/app-shims';")
+(set! *electric* true)
 
-(defn format-profile-data [data default-profile]
-  "Transforms Convex profile data into the format expected by the hero section."
-  (if (and data (aget data "profile"))
-    (let [p (aget data "profile")]
-      #js {:name (or (aget p "name") (aget default-profile "name"))
-           :taglines (or (aget p "taglines") (aget default-profile "taglines"))
-           :shortBio (or (aget p "shortBio") (aget p "summary") (aget default-profile "shortBio"))
-           :location (or (aget p "location") (aget default-profile "location"))
-           :available (if (not= (aget p "available") js/undefined) (aget p "available") (aget default-profile "available"))
-           :sameAs (or (aget p "sameAs") #js [])})
-    default-profile))
+(defn donut-component []
+  (e/client
+    (let [!a (e/atom 0.0)
+          !b (e/atom 0.0)
+          buffers (donut/create-buffers)]
+      
+      (e/Effect
+        (fn []
+          (let [interval (js/setInterval 
+                           (fn []
+                             (swap! !a + 0.05)
+                             (swap! !b + 0.03)) 
+                           30)]
+            #(js/clearInterval interval))))
+      
+      (e/pre {:class "font-mono text-[8px] leading-[8px] opacity-80 pointer-events-none"}
+        (donut/compute-frame buffers @!a @!b)))))
 
-(defn setup-hero-subscriptions [client callbacks]
-  "Sets up Convex subscriptions for the hero section.
-   callbacks: #js {:onProfile (fn [data] ...) :onWorks (fn [data] ...) :onConfig (fn [data] ...)}
-   Returns a function to unsubscribe from all."
-  (let [on-profile (aget callbacks "onProfile")
-        on-works (aget callbacks "onWorks")
-        on-config (aget callbacks "onConfig")
-        api (js* "api")
+(defn hero-section []
+  (e/client
+    (let [cv (e/server (db/get-cv-data))
+          config (e/server (db/get-hero-config))]
+      
+      (e/div {:class "relative min-h-[80vh] flex flex-col items-center justify-center p-8 text-center"}
         
-        unsub-profile (.onUpdate client (aget api "cv" "getVisibleCV") #js {}
-                                 (fn [data] (when on-profile (on-profile data))))
-        unsub-works (.onUpdate client (aget api "works" "getVisibleWorks") #js {}
-                               (fn [data] (when on-works (on-works data))))
-        unsub-config (.onUpdate client (aget api "hero" "getHeroConfig") #js {}
-                                (fn [data] (when on-config (on-config data))))]
-    (fn []
-      (unsub-profile)
-      (unsub-works)
-      (unsub-config))))
-
-(defn get-hero-config-derived [config]
-  "Derives UI flags from hero config."
-  #js {:showDonut (if config (or (aget config "showAsciiDonut") true) true)
-       :showWave (if config (or (aget config "showAsciiWave") false) false)
-       :layout (if config (or (aget config "layout") "default") "default")
-       :archived (if config (if (not= (aget config "archived") js/undefined) (aget config "archived") true) true)})
+        ;; Background Donut
+        (when (:hero/show-donut config)
+          (e/div {:class "absolute inset-0 flex items-center justify-center -z-10"}
+            [donut-component]))
+        
+        ;; Content
+        (e/div {:class "max-w-2xl space-y-6"}
+          (e/h1 {:class "text-6xl md:text-8xl font-black tracking-tighter uppercase"}
+            (or (:hero/title config) "Designer's OS"))
+          
+          (e/p {:class "text-xl md:text-2xl font-light text-gray-400"}
+            (or (:hero/tagline config) "Building the future of spatial computing."))
+          
+          (e/div {:class "flex flex-wrap justify-center gap-4 mt-8"}
+            (e/div {:class "px-4 py-2 bg-white text-black font-bold uppercase tracking-widest text-sm"}
+              "Open OS")
+            (e/div {:class "px-4 py-2 border border-white text-white font-bold uppercase tracking-widest text-sm"}
+              "View Works"))
+          
+          (e/div {:class "mt-12 text-sm text-gray-500 font-mono uppercase tracking-[0.2em]"}
+            (str "Status: " (or (:cv/location cv) "Active"))))
+        
+        ;; Scroll Hint
+        (e/div {:class "absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce"}
+          "↓")))))

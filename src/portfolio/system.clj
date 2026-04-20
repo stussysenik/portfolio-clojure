@@ -6,7 +6,8 @@
    [clojure.java.io :as io]
    [clojure.edn :as edn]
    [clojure.tools.logging :as log]
-   [environ.core :refer [env]]))
+   [environ.core :refer [env]]
+   [portfolio.db.seeds :as seeds]))
 
 ;; ---------------------------------------------------------------------------
 ;; XTDB Node Setup
@@ -40,6 +41,10 @@
       (doseq [tx schema]
         (xt/submit-tx node [tx]))
       (log/info "XTDB schema initialized"))
+    
+    ;; Seed data
+    (seeds/seed!)
+    (log/info "Database seeded")
     
     ;; Start Electric
     (e/serve! config)

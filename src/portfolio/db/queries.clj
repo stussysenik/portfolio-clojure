@@ -27,6 +27,14 @@
 (defn get-cv-data []
   (first (q '{:find [(pull cv [*])] :where [[cv :cv/id :main]]})))
 
+;; Hero Config
+(defn get-hero-config []
+  (first (q '{:find [(pull cfg [*])] :where [[cfg :config/type :hero]]})))
+
+;; System Config
+(defn get-system-config []
+  (first (q '{:find [(pull cfg [*])] :where [[cfg :config/type :system]]})))
+
 ;; Works
 (defn get-works []
   (q '{:find [(pull work [*])] :where [[work :work/type]] :order-by [[work :work/order :asc]]}))
