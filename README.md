@@ -52,6 +52,12 @@ Build styles and the production client bundle without starting Jetty:
 ./bin/build
 ```
 
+Run a browser smoke check against the prod-like shell:
+
+```bash
+npm run verify:browser
+```
+
 Default app URL is `http://localhost:8080`. The runtime can shift to the next free port automatically, or you can override it:
 
 ```bash
@@ -78,6 +84,7 @@ Normal loop:
 If you change Tailwind or Garden tokens, rerun `npm run build:styles` or restart `./bin/dev`.
 
 XTDB boots locally during dev/prod startup, seeds the authored `.cljc` content, and serves the UI through the shared query layer.
+`npm run verify:browser` builds the app, starts `./bin/prod` on a dedicated local port, and confirms the shell plus UIx sidecar render in headless Chromium.
 
 ## Local Git
 

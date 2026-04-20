@@ -98,12 +98,12 @@ The project goal is now explicit:
 
 ## Acceptance Criteria
 
-- [ ] no root workflow points to `frontend/` or `studio/`
-- [ ] `package.json` has no Astro/Studio workspace scripts
-- [ ] `./bin/dev`, `./bin/prod`, and `./bin/build` remain the documented commands
-- [ ] README describes a single Electric runtime story
-- [ ] OpenSpec validates after the cleanup
-- [ ] XTDB still boots and returns seeded content through the query layer
+- [x] no root workflow points to `frontend/` or `studio/`
+- [x] `package.json` has no Astro/Studio workspace scripts
+- [x] `./bin/dev`, `./bin/prod`, and `./bin/build` remain the documented commands
+- [x] README describes a single Electric runtime story
+- [x] OpenSpec validates after the cleanup
+- [x] XTDB still boots and returns seeded content through the query layer
 
 ---
 

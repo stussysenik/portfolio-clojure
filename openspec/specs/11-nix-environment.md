@@ -2,10 +2,10 @@
 
 > **ID**: `11-nix-environment`
 > **Type**: Infrastructure
-> **Status**: Draft
+> **Status**: Complete
 > **Author**: @me
 > **Parent Spec**: `10-deployment`
-> **Related Files**: `flake.nix` (planned)
+> **Related Files**: `flake.nix`, `.envrc`
 
 ---
 
@@ -26,20 +26,26 @@ The following tools are provided by the Nix shell:
 - **Java (JDK 17+)**: The JVM runtime for Clojure.
 - **Node.js (18+)**: Required for Three.js and asset processing.
 - **WASM Toolchain**: GNAT (for Ada) and Emscripten (for Fortran/C++) compilers.
-- **Docker**: For local container testing.
+- **Deployment**: Railway and Fly.io CLIs.
 
 ### 2. Dev Shell (`nix develop`)
 
 By running `nix develop`, the user's shell is instantly populated with all required binaries and environment variables, without polluting the global system state.
 
+### 3. Automatic Environment Loading
+
+With `direnv` integration, the Nix shell is loaded automatically upon entering the project directory.
+
 ---
 
 ## 🔧 Technical Components
 
-### Flake Structure (Target)
+### Flake Structure (Implemented)
 
 ```nix
 {
+  description: "Designer's OS Portfolio - Electric Clojure + XTDB Environment";
+
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
@@ -53,16 +59,23 @@ By running `nix develop`, the user's shell is instantly populated with all requi
         devShells.default = pkgs.mkShell {
           buildInputs = with pkgs; [
             clojure
-            jdk17
-            nodejs-18_x
+            openjdk17
+            nodejs_18
+            nodePackages.postcss-cli
             emscripten
             gnat
+            railway
+            flyctl
           ];
         };
       }
     );
 }
 ```
+
+### Direnv Configuration
+
+A `.envrc` file at the project root contains `use flake` to enable automatic Nix shell activation.
 
 ---
 
@@ -89,11 +102,13 @@ Nix ensures that the exact same versions of all dependencies are used in every e
 - **Environment Isolation**: Verify that dependencies are available only within the Nix shell.
 - **Tool Versioning**: Verify that `clojure --version`, `java -version`, etc., match the specified versions.
 - **Cross-Platform Compatibility**: Test on both Linux and macOS.
+- **Direnv Activation**: `direnv allow` and confirm the shell loads.
 
 ---
 
 ## 📅 Timeline
 
 - [x] Create `flake.nix`
-- [ ] Configure `devShell` with all required compilers
-- [ ] Add `direnv` support for automatic shell loading
+- [x] Configure `devShell` with all required compilers
+- [x] Add `direnv` support for automatic shell loading
+- [x] **(Final)** Mark spec as `Complete`

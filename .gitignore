@@ -7,9 +7,11 @@ target/
 # Electric
 .electric/
 .electric-cache/
+.shadow-cljs/
 
 # XTDB
 data/xtdb/
+data/xtdb-fallback/
 *.xtdb
 
 # Node
@@ -19,12 +21,18 @@ npm-debug.log*
 
 # Build artifacts
 resources/public/electric*
+resources/public/portfolio/js/
 *.mjs
 *.js
+frontend/.astro/
+studio/.sanity/
 
 # IDE
 .idea/
 .vscode/
+.lsp/
+.clj-kondo/
+.cpcache/
 *.swp
 *.swo
 *~
@@ -45,3 +53,6 @@ wasm/*.wasm
 .env
 .env.local
 .env.*.local
+.envrc
+.direnv/
+.vercel

@@ -1,45 +1,9 @@
-{:xtdb
- {:node 
-  {:xtdb/mem 
-   {:xtdb/index-store {:xtdb/lmdb {:path "data/xtdb"}}}}
-  
-  :initial-schema
-  [;; Portfolio content
-   [:add-attribute :portfolio/item]
-   [:add-attribute :item/title :string]
-   [:add-attribute :item/content :string]
-   [:add-attribute :item/slug :string]
-   [:add-attribute :item/type :keyword]  ; [:section :blog :project]
-   [:add-attribute :item/order :long]
-   
-   ;; Bitemporal attributes
-   [:add-attribute :item/valid-from :instant]
-   [:add-attribute :item/valid-to :instant]
-   [:add-attribute :item/transaction-time :instant]
-   
-   ;; 3D Spatial data
-   [:add-attribute :item/x :double]
-   [:add-attribute :item/y :double]
-   [:add-attribute :item/z :double]
-   
-   ;; Blog posts from Sanity
-   [:add-attribute :blog/post]
-   [:add-attribute :post/title :string]
-   [:add-attribute :post/slug :string]
-   [:add-attribute :post/excerpt :string]
-   [:add-attribute :post/content :string]  ; EDN or JSON
-   [:add-attribute :post/published-at :instant]
-   [:add-attribute :post/tags :set :of :string]
-   
-   ;; User notes (spatial)
-   [:add-attribute :note/id :uuid]
-   [:add-attribute :note/x :double]
-   [:add-attribute :note/y :double]
-   [:add-attribute :note/z :double]
-   [:add-attribute :note/content :string]
-   [:add-attribute :note/author :string]
-   [:add-attribute :note/created-at :instant]
-   
-   ;; System metadata
-   [:add-attribute :system/version :string]
-   [:add-attribute :system/updated-at :instant]]}}
+{:xtdb/index-store
+ {:kv-store {:xtdb/module xtdb.rocksdb/->kv-store
+             :db-dir "data/xtdb/index-store"}}
+ :xtdb/document-store
+ {:kv-store {:xtdb/module xtdb.rocksdb/->kv-store
+             :db-dir "data/xtdb/document-store"}}
+ :xtdb/tx-log
+ {:kv-store {:xtdb/module xtdb.rocksdb/->kv-store
+             :db-dir "data/xtdb/tx-log"}}}

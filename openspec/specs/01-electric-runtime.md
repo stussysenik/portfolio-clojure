@@ -4,64 +4,73 @@
 > **Type**: Subspec
 > **Parent**: `00-projectile`
 > **Status**: Active
-> **Version**: 1.0.0
+> **Version**: 1.1.0
 > **Created**: 2024-04-20
 > **Owners**: @stussysenik
+> **Related Specs**: `03-frontend-architecture`, `05-backend-architecture`, `10-deployment`
+> **Related Files**: `electric.edn`, `package.json`, `src/portfolio/main.cljc`, `src-dev/dev.cljc`, `src-prod/prod.cljc`, `src/portfolio/ui/uix_runtime.cljs`, `src/portfolio/ui/uix_sidecar.cljs`, `tests/browser-smoke.cjs`
 
 ---
 
-## 🎯 Summary
+## Summary
 
-Electric Clojure v3 serves as the **cross-boundary runtime** that powers the Designer's OS portfolio. It enables seamless communication between server (JVM Clojure) and client (Browser JavaScript) with **differential dataflow** - only changes are sent over WebSockets.
+Electric Clojure v3 is the active runtime boundary for the public portfolio shell.
+
+The current runtime is defined by:
+
+- `src/portfolio/main.cljc` as the Electric entrypoint
+- `src-dev/dev.cljc` as the localhost development boot path
+- `src-prod/prod.cljc` as the prod-like local boot path
+- `src/portfolio/ui/*` as the rendered shell and section layer
+- XTDB-backed server queries executed through `e/server`
+- a small UIx sidecar mounted in the client runtime
+
+This is no longer a speculative runtime description. It is the shape the repository actually boots today.
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
+```text
++------------------------------------------------------------------+
+|                         ELECTRIC RUNTIME                          |
++------------------------------------------------------------------+
+|                                                                  |
+|  Browser                                                         |
+|    |                                                             |
+|    v                                                             |
+|  +---------------------+                                         |
+|  | portfolio/main.cljc |  boot-client                            |
+|  | Main / electric-boot|-----------------------------------+     |
+|  +----------+----------+                                   |     |
+|             |                                              |     |
+|             v                                              |     |
+|  +---------------------+                                   |     |
+|  | ui/os_shell.cljc    |  sections + overlays              |     |
+|  +----------+----------+                                   |     |
+|             |                                              |     |
+|             v                                              |     |
+|  +---------------------+                                   |     |
+|  | UIx sidecar mount   |  client-only React surface        |     |
+|  +---------------------+                                   |     |
+|                                                            |     |
+|                       Electric WebSocket                    |     |
+|                                                            |     |
+|  +---------------------+                                   |     |
+|  | src-dev/dev.cljc    |  dev boot + shadow watch reuse    |     |
+|  | src-prod/prod.cljc  |  prod boot + static release       |     |
+|  +----------+----------+                                   |     |
+|             |                                              |     |
+|             v                                              |     |
+|  +---------------------+                                   |     |
+|  | XTDB query helpers  |  db/queries.cljc via e/server     |     |
+|  +---------------------+                                   |     |
++------------------------------------------------------------------+
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                     ELECTRIC RUNTIME                                │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  ┌─────────────────────┐         ┌─────────────────────┐          │
-│  │      SERVER         │         │       CLIENT        │          │
-│  │  (JVM Clojure)      │         │   (ClojureScript)   │          │
-│  │                     │         │                     │          │
-│  │  ┌───────────────┐ │  WebSocket  │  ┌───────────────┐ │          │
-│  │  │   Atoms       │ │ ──────────► │  │   Atoms       │ │          │
-│  │  │   (state)     │ │principal  │  │   (mirrored)   │ │          │
-│  │  └───────────────┘ │ ◄────────── │  └───────────────┘ │          │
-│  │                     │         │                     │          │
-│  │  ┌───────────────┐ │         │  ┌───────────────┐ │          │
-│  │  │   (e/server)  │ │         │  │   (e/client)   │ │          │
-│  │  │   Server-side │ │         │  │   Client-side  │ │          │
-│  │  │   code        │ │         │  │   code         │ │          │
-│  │  └───────────────┘ │         │  └───────────────┘ │          │
-│  └─────────────────────┘         └─────────────────────┘          │
-│                            │                                 │
-│                            ▼                                 │
-│  ┌─────────────────────────────────────────────────────────────┐ │
-│  │                  DIFFERENTIAL DATAFLOW                           │ │
-│  │                                                                  │ │
-│  │  When server atom changes:                                       │ │
-│  │  1. Electric calculates delta from previous state              │ │
-│  │  2. Sends only the diff over WebSocket                           │ │
-│  │  3. Client receives diff and applies to local atom               │ │
-│  │  4. Client re-renders affected components                       │ │
-│  │                                                                  │ │
-│  │  ═══════════════════════════════════════════  │ │
-│  │  Server: {:counter 5} ──────────► Client: {:counter 5}        │ │
-│  │       ↓                                                ↓         │ │
-│  │  Server: {:counter 6} ──────diff: +1──────► Client: {:counter 6}│ │
-│  │                                                                  │ │
-│  └─────────────────────────────────────────────────────────────┘ │
-│                                                                  │
-└─────────────────────────────────────────────────────────────────┘
-```
 
 ---
 
-## 📋 Configuration
+## Configuration
 
 ### `electric.edn`
 
@@ -72,7 +81,6 @@ Electric Clojure v3 serves as the **cross-boundary runtime** that powers the Des
   :static-path "resources/public"
   :auto-reload true
   :verbal true
-  
   :html-template
   {:doctype "html"
    :html
@@ -81,295 +89,91 @@ Electric Clojure v3 serves as the **cross-boundary runtime** that powers the Des
      [:meta {:charset "utf-8"}]
      [:meta {:name "viewport" :content "width=device-width, initial-scale=1"}]
      [:title "Designer's OS - Portfolio"]
-     [:link {:rel "stylesheet" :href "/garden.css"}]
-     [:script {:src "https://cdn.tailwindcss.com"}]
-     [:script {:src "/threejs-bundle.js"}]]
-    
+     [:link {:rel "stylesheet" :href "/css/main.css"}]
+     [:link {:rel "stylesheet" :href "/garden.css"}]]
     [:body
      {:class "bg-gray-900 text-white font-sans"}
-     "%s"]]}}}
+     "%s"]]]
+  :garden
+  {:output-to "resources/public/garden.css"}}}
 ```
 
-### Key Settings
+### Boot Entrypoints
 
-| Setting | Value | Purpose |
-|---------|-------|---------|
-| `:app-name` | `"portfolio"` | Application identifier |
-| `:build-targets` | `[:browser :server]` | Compile for both |
-| `:static-path` | `"resources/public"` | Static files directory |
-| `:auto-reload` | `true` | Hot code reload |
-| `:verbal` | `true` | Verbose logging |
+The runtime has two supported JVM entrypoints:
+
+- `clojure -M:dev -m dev`
+- `clojure -M:prod -m prod`
+
+The corresponding shell scripts are:
+
+- `./bin/dev`
+- `./bin/prod`
+
+`dev` starts XTDB, boots Jetty, and attempts to start the project shadow-cljs watcher. If a shadow-cljs server for the same project is already running, the runtime now reuses it instead of failing.
+
+`prod` assumes styles and the production client bundle have been built, then serves `resources/public/portfolio/index.prod.html` plus the Electric websocket endpoint.
+
+The UIx sidecar also relies on the npm-side React runtime declared in `package.json`:
+
+- `react`
+- `react-dom`
+
+### Port Handling
+
+The runtime now supports:
+
+- `PORT`
+- `PORTFOLIO_PORT`
+- `--port <n>`
+
+If the requested port is occupied, `dev` and `prod` will select the next available local port instead of crashing immediately.
 
 ---
 
-## 🎯 Components
+## Active Runtime Contract
 
-### 1. Entry Point (`portfolio.system`)
+### Server Boundary
 
-**File**: `src/portfolio/system.clj`
-
-**Responsibilities**:
-- Start XTDB node
-- Initialize Electric server
-- Load environment configuration
-- Seed initial data
-
-**Code**:
-```clojure
-(ns portfolio.system
-  (:require [electric.compiler :as e]
-            [xtdb.api :as xt]
-            [clojure.edn :as edn]))
-
-(defonce xtdb-node
-  (delay (xt/start-node {:xtdb/mem {:xtdb/index-store {:xtdb/lmdb {:path "data/xtdb"}}}})))
-
-(defn -main [& args]
-  (e/serve! (-> "electric.edn" slurp edn/read-string :electric))
-  (println "Electric server running on port" (e/get-port)))
-```
-
-### 2. Main Application (`portfolio.electric.app`)
-
-**File**: `src/portfolio/electric/app.clj`
-
-**Responsibilities**:
-- Hash-based routing
-- Page component mounting
-- Global state management
-- Connection status monitoring
-
-**Pages**:
-- Home page (`/`)
-- Lab page (`/lab`)
-- Blog page (`/blog`)
-- Inspector page (`/inspector`)
-
-### 3. Reusable Components (`portfolio.electric.components`)
-
-**File**: `src/portfolio/electric/components.clj`
-
-**Components**:
-- `time-slider` - Bitemporal XTDB history scrubber
-- `inspector` - Smalltalk-style object inspector
-- `scratchpad` - Live Clojure code editor
-- `blog-post-component` - Blog post display
-
----
-
-## 🔧 Implementation Patterns
-
-### Cross-Boundary State
+The Electric shell delegates runtime reads through `e/server` into `portfolio.db.queries`.
 
 ```clojure
-;; Server-side atom (source of truth)
-(def server-counter (atom 0))
-
-;; Clientaccess via Electric
-(defn counter-display []
-  (e/client
-    ;; Local mirror of server state
-    (let [client-counter (e/atom @server-counter)]
-      
-      ;; Increment on server, client auto-updates
-      (e/button
-        {:onClick #(e/server (swap! server-counter inc))}
-        (str "Count: " @client-counter)))))
+(defn electric-boot [ring-request]
+  #?(:clj  (e/boot-server {} Main (e/server ring-request))
+     :cljs (e/boot-client {} Main (e/server (e/amb)))))
 ```
 
-### Server Functions
+### Client Boundary
 
-```clojure
-(defn get-data []
-  (e/server
-    ;; This runs on server JVM
-    (xt/q (portfolio.system/get-node)
-      '{:find [e] :where [[e :portfolio/item]]})))
-```
+The browser boot mounts two things:
 
-### Client Components
+1. the Electric app itself
+2. the UIx sidecar mount
 
-```clojure
-(defn my-component []
-  (e/client
-    ;; This runs in browser
-    (let [data (e/atom nil)]
-      (e/Effect
-        (fn []
-          (e/server
-            (reset! data (get-data)))
-          #()))
-      (e/div
-        (e/h1 (:title @data))))))
-```
-
-### Lifecycle Hooks
-
-```clojure
-(defn component-with-cleanup []
-  (e/client
-    (let [interval (e/atom nil)]
-      (e/Effect
-        (fn []
-          (let [id (js/setInterval #(println "tick") 1000)]
-            (reset! interval id)
-            #(js/clearInterval @interval)))
-        #(js/clearInterval @interval))  ; Cleanup on unmount
-      (e/div "Component with interval"))))
-```
-
-### DOM Refs
-
-```clojure
-(defn measured-component []
-  (e/client
-    (let [ref (e/ref nil)]
-      (e/Effect
-        (fn []
-          (when-let [el @ref]
-            (println "Element dimensions:" (.-offsetWidth el) (.-offsetHeight el)))
-          #()))
-      (e/div {:ref ref} "Content"))))
-```
+That keeps the public shell Electric-first while still allowing a small React-based companion surface where it is useful.
 
 ---
 
-## 📊 Performance Characteristics
+## Deferred Work
 
-### WebSocket Traffic
+This runtime spec intentionally does not claim:
 
-**Key Metric**: Only deltas are sent, not full state
+- a fully containerized production runtime
+- CDN asset distribution
+- complete Three.js/WASM runtime integration
+- Sanity as the default public content source
 
-**Example**:
-```
- Server State: {:user {:name "Alice" :age 30 :posts [1 2 3]}}
- Client State: {:user {:name "Alice" :age 30 :posts [1 2 3]}}
-
- User adds post 4:
- Server State: {:user {:name "Alice" :age 30 :posts [1 2 3 4]}}
- 
- WebSocket Message: 
- {:type :tx
-  :ops [[:vector-conj {:path [:user :posts] :value 4}]]}
- 
- Client applies patch:
- {:user {:name "Alice" :age 30 :posts [1 2 3 4]}}
-```
-
-**Result**: ~90% reduction in network traffic vs REST/GraphQL
-
-### Comparison
-
-| Operation | REST | GraphQL | Electric |
-|-----------|------|--------|----------|
-| Get all data | 1 request | 1 request | 1 message |
-| Update 1 field | 1 request | 1 request | 1 delta message |
-| 100 concurrent users | 100 requests | 100 requests | 1 broadcast |
-| Latency | Network RTT | Network RTT | WebSocket (~0) |
+Those tracks remain in the repository, but they are not part of the current runtime baseline.
 
 ---
 
-## 🧪 Testing
+## Validation
 
-### Test Strategy
+The Electric runtime is healthy when all of the following are true:
 
-Electric components can be tested with:
-
-1. **Clojure tests** - Server-side logic
-2. **Browser tests** - Client-side behavior
-3. **Integration tests** - Server-client interaction
-
-### Example Test
-
-```clojure
-(ns portfolio.electric.app-test
-  (:require [clojure.test :refer [deftest is testing]]
-            [portfolio.electric.app :as app]))
-
-(deftest counter-test
-  (testing "Counter increments"
-    (let [initial (app/get-counter)]
-      (app/increment-counter)
-      (is (= (inc initial) (app/get-counter))))))
-```
-
----
-
-## 📚 API Reference
-
-### Core Electric Functions
-
-| Function | Description | Context |
-|----------|-------------|---------|
-| `(e/server ...)` | Server-side code | Server only |
-| `(e/client ...)` | Client-side code | Client only |
-| `(e/atom val)` | Cross-boundary atom | Both |
-| `(e/Effect fn)` | Side effects | Client only |
-| `(e/ref val)` | DOM reference | Client only |
-| `(e/div {...} ...)` | Hiccup → DOM | Client only |
-| `(e/serve! config)` | Start server | Server only |
-| `(e/get-port)` | Get server port | Server only |
-
-### Editor Support
-
-**Recommended Plugins**:
-- [Calva](https://calva.io/) - VS Code Clojure support
-- [CIDER](https://cider.mx/) - Emacs Clojure support
-- [clojure-lsp](https://clojure-lsp.io/) - Language server
-
-**REPL Integration**:
-```clojure
-;; Connect to running Electric server
-(require '[electric.compiler :as e])
-(e/connect "ws://localhost:3000")
-
-;; Evaluate on server
-(e/server (println "Hello from REPL"))
-```
-
----
-
-## 🎯 Dependencies
-
-### Required
-- Electric Clojure: `com.hyperfiddle/electric {:mvn/version "10.815.576"}`
-- Clojure: `org.clojure/clojure {:mvn/version "1.11.4"}`
-- ClojureScript: `org.clojure/clojurescript {:mvn/version "1.11.60"}`
-
-### Optional
-- ring-core: For HTTP server (if needed)
-- tools.logging: For logging
-- environ: For environment variables
-
----
-
-## 📝 Changelog
-
-| Version | Date | Changes |
-|---------|------|---------|
-| 1.0.0 | 2024-04-20 | Initial Electric runtime spec |
-
----
-
-## ✅ Acceptance Criteria
-
-This subspec is **complete** when:
-
-- [x] Electric runtime is configured
-- [x] Server entry point exists
-- [x] Client routing works
-- [x] WebSocket connection established
-- [x] Cross-boundary state sync works
-- [x] Basic components render
-- [x] Hot reload works in development
-- [ ] Performance benchmarks meet targets
-- [ ] Production build process documented
-
----
-
-## 🔗 Related
-
-- **Parent**: `00-projectile.md` (Projectile spec)
-- **Sibling**: `02-xtdb-schema.md` (XTDB specification)
-- **Sibling**: `03-frontend-architecture.md` (Frontend spec)
-- **Reference**: Electric Clojure [Documentation](https://github.com/hyperfiddle/electric)
+- `./bin/dev` starts even when a project shadow-cljs instance already exists
+- `./bin/prod` serves the production HTML shell and websocket endpoint
+- `./bin/build` completes a production shadow-cljs release
+- `npm run verify:browser` confirms the prod-like shell and UIx sidecar render in Chromium
+- the served HTML references both `/portfolio/css/main.css` and `/garden.css`
+- XTDB-backed sections still render through the Electric shell

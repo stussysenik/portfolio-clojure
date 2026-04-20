@@ -67,7 +67,8 @@ openspec/
     └── 008-production-runtime-hardening.md # Boot/runtime/release hardening for production work
     ├── 009-functional-portfolio-baseline.md # Functional-first portfolio delivery track
     ├── 010-electric-backend-baseline.md # XTDB-backed Electric database plan
-    └── 011-electric-homecoming.md # Remove Astro/Studio and restore the single Electric stack
+    ├── 011-electric-homecoming.md # Remove Astro/Studio and restore the single Electric stack
+    └── 012-live-demo-portfolio-backbone.md # Editorial + embedded-demo portfolio track
 ```
 
 ---
@@ -116,6 +117,7 @@ openspec/
 | `009` | [Functional Portfolio Baseline](../changes/009-functional-portfolio-baseline.md) | ⏸ Superseded | 2026-04-20 |
 | `010` | [Electric Backend Baseline](../changes/010-electric-backend-baseline.md) | ✅ Active | 2026-04-20 |
 | `011` | [Electric Homecoming](../changes/011-electric-homecoming.md) | ✅ Active | 2026-04-20 |
+| `012` | [Live Demo Portfolio Backbone](../changes/012-live-demo-portfolio-backbone.md) | ✅ Active | 2026-04-20 |
 
 ---
 
@@ -171,6 +173,7 @@ openspec/
 | 2026-04-20 | 009 | Added functional-first portfolio execution track |
 | 2026-04-20 | 010 | Added XTDB-backed Electric backend execution track |
 | 2026-04-20 | 011 | Added Astro/Studio removal and single-runtime Electric execution track |
+| 2026-04-20 | 012 | Added live-demo portfolio backbone plan for embedded works and stronger public proof |
 
 ---
 

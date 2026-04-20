@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legacy Static Verification Fallback</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="bg-gray-900 text-white font-sans">
+    <header class="p-8">
+        <h1 class="text-4xl font-bold text-blue-400">Legacy Static Verification Fallback</h1>
+        <p class="text-gray-400 mt-2">The active portfolio runs through the Electric shell on <code>localhost:8080</code>.</p>
+    </header>
+    
+    <main class="max-w-6xl mx-auto p-8">
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold mb-4">What this is</h2>
+            <p class="text-lg">This page is a fallback for static asset verification only. It is not the normal development or verification path for the portfolio.</p>
+        </section>
+        
+        <section class="mb-8 bg-gray-800 p-6 rounded-lg">
+            <h3 class="text-xl font-semibold mb-2">Current Workflow</h3>
+            <ul class="list-disc pl-6 space-y-1">
+                <li class="text-green-400">✓ Main dev path: <code>./bin/dev</code> → <code>http://localhost:8080</code></li>
+                <li class="text-green-400">✓ Prod-like local check: <code>./bin/prod</code> → <code>http://localhost:8080</code></li>
+                <li class="text-yellow-400">⚠ XTDB is currently deferred in the active public shell</li>
+                <li class="text-yellow-400">⚠ This page remains only as a legacy fallback on <code>localhost:3000</code></li>
+            </ul>
+        </section>
+
+        <section class="bg-gray-800 p-6 rounded-lg">
+            <h3 class="text-xl font-semibold mb-2">Use OpenSpec First</h3>
+            <p class="mb-2">The active baseline is defined in:</p>
+            <ul class="list-disc pl-6 space-y-1 text-sm">
+                <li><code>openspec/specs/00-index.md</code></li>
+                <li><code>openspec/specs/03-frontend-architecture.md</code></li>
+                <li><code>openspec/changes/005-localhost-first-baseline.md</code></li>
+            </ul>
+        </section>
+    </main>
+    
+    <footer class="mt-16 p-8 text-center text-gray-500">
+        <p>Legacy fallback page. Use <code>./bin/dev</code> or <code>./bin/prod</code> for the actual app.</p>
+    </footer>
+</body>
+</html>

@@ -1,34 +1,16 @@
 #!/bin/sh
-# Build script for portfolio-clojure
-
 set -e
+
+cd "$(dirname "$0")/.."
 
 echo "Building portfolio-clojure..."
 
-# Clean previous build
-echo "Cleaning target..."
-rm -rf target
+echo "Building styles..."
+npm run build:styles
 
-# Compile with Electric
-echo "Compiling with Electric..."
-clojure -Spom -M -m electric.compiler
-
-# Build WASM modules (if available)
-if [ -f "wasm/build.edn" ]; then
-  echo "Building WASM modules..."
-  # Would run emscripten/gnat2wasm here for production builds
-  echo "WASM: Skipping (requires emscripten/gnat)"
-fi
-
-# Generate Garden CSS
-echo "Generating CSS..."
-# Would run garden compile here
-
-# Generate Three.js bundle
-echo "Bundling Three.js..."
-if [ -f "package.json" ]; then
-  npm run bundle:threejs || true
-fi
+echo "Building production Electric client..."
+clojure -M:build -m build
 
 echo "Build complete!"
-echo "Run with: clojure -M -m portfolio.system"
+echo "Dev:  ./bin/dev"
+echo "Prod: ./bin/prod"

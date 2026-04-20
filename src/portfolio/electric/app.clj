@@ -10,6 +10,8 @@
    [portfolio.sections.terminal :as terminal]
    [portfolio.sections.process :as process]
    [portfolio.sections.os :as os]
+   [portfolio.sections.labs :as labs]
+   [portfolio.sections.ascii :as ascii]
    [portfolio.electric.components :as comps]
    [clojure.string :as str]))
 
@@ -37,6 +39,7 @@
             (nav-item. "Process" "/process" current-page)
             (nav-item. "OS" "/os" current-page)
             (nav-item. "Lab" "/lab" current-page)
+            (nav-item. "Topology" "/topology" current-page)
             (nav-item. "Inspector" "/inspector" current-page)))
         
         (e/div {:class "flex items-center gap-4 font-mono text-[10px] text-gray-500"}
@@ -103,7 +106,8 @@
          :terminal (e/div {:class "p-8 md:p-16 max-w-5xl mx-auto"} [terminal/terminal-section])
          :process [process/process-section]
          :os [os/os-section]
-         :lab (e/div {:class "p-16"} (e/h1 "The Lab") (e/p "Experimenting with WASM and WebGPU..."))
+         :lab [labs/labs-section]
+         :topology [ascii/ascii-section]
          :inspector [inspector-view]
          [hero/hero-section])
        @page])))

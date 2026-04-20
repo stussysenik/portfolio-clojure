@@ -1,0 +1,15 @@
+#!/bin/sh
+
+set -eu
+
+cd "$(dirname "$0")/.."
+
+echo "Building Tailwind and Garden styles..."
+npm run build:styles >/dev/null
+
+echo "Building production client bundle..."
+clojure -M:build -m build >/dev/null
+
+echo "Starting portfolio prod-like local server..."
+echo "Default app port is 8080. Override with PORT, PORTFOLIO_PORT, or --port."
+exec clojure -M:prod -m prod "$@"

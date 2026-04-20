@@ -1,0 +1,185 @@
+{
+  "timestamp": "2026-04-20T11:58:12.762Z",
+  "project": "portfolio-clojure",
+  "verificationType": "speedrun",
+  "tests": [
+    {
+      "name": "OpenSpec files exist",
+      "status": "pass",
+      "message": "",
+      "details": {
+        "specs": 13,
+        "changes": 3,
+        "totalLines": "6127"
+      },
+      "timestamp": "2026-04-20T11:58:12.807Z"
+    },
+    {
+      "name": "CSS built",
+      "status": "pass",
+      "message": "",
+      "details": {
+        "size": 30665,
+        "mtime": "2026-04-20T11:36:28.761Z"
+      },
+      "timestamp": "2026-04-20T11:58:12.807Z"
+    },
+    {
+      "name": "Source files",
+      "status": "pass",
+      "message": "",
+      "details": {
+        "count": 52
+      },
+      "timestamp": "2026-04-20T11:58:12.817Z"
+    },
+    {
+      "name": "Chrome CDP launch",
+      "status": "pass",
+      "message": "",
+      "details": {},
+      "timestamp": "2026-04-20T11:58:13.234Z"
+    },
+    {
+      "name": "CDP context",
+      "status": "pass",
+      "message": "",
+      "details": {},
+      "timestamp": "2026-04-20T11:58:13.247Z"
+    },
+    {
+      "name": "CDP page",
+      "status": "pass",
+      "message": "",
+      "details": {},
+      "timestamp": "2026-04-20T11:58:13.443Z"
+    },
+    {
+      "name": "Navigating to http://localhost:3000",
+      "status": "pass",
+      "message": "",
+      "details": {},
+      "timestamp": "2026-04-20T11:58:13.443Z"
+    },
+    {
+      "name": "HTTP response",
+      "status": "pass",
+      "message": "Status 200",
+      "details": {},
+      "timestamp": "2026-04-20T11:58:13.533Z"
+    },
+    {
+      "name": "Page title",
+      "status": "pass",
+      "message": "Designer's OS Portfolio",
+      "details": {},
+      "timestamp": "2026-04-20T11:58:13.553Z"
+    },
+    {
+      "name": "CSS stylesheets",
+      "status": "pass",
+      "message": "1 found",
+      "details": {},
+      "timestamp": "2026-04-20T11:58:13.568Z"
+    },
+    {
+      "name": "DOM header content",
+      "status": "pass",
+      "message": "",
+      "details": {},
+      "timestamp": "2026-04-20T11:58:13.582Z"
+    },
+    {
+      "name": "Tailwind CSS classes",
+      "status": "pass",
+      "message": "",
+      "details": {},
+      "timestamp": "2026-04-20T11:58:13.585Z"
+    },
+    {
+      "name": "Console errors",
+      "status": "pass",
+      "message": "None detected",
+      "details": {},
+      "timestamp": "2026-04-20T11:58:14.588Z"
+    },
+    {
+      "name": "CSS file serving",
+      "status": "pass",
+      "message": "",
+      "details": {},
+      "timestamp": "2026-04-20T11:58:14.630Z"
+    },
+    {
+      "name": "Screenshot capture",
+      "status": "pass",
+      "message": "2696286 bytes",
+      "details": {},
+      "timestamp": "2026-04-20T11:58:15.583Z"
+    },
+    {
+      "name": "CDP Runtime evaluation",
+      "status": "pass",
+      "message": "",
+      "details": {
+        "hasDocument": true,
+        "hasWindow": true,
+        "title": "",
+        "links": 0,
+        "hasCssClasses": false
+      },
+      "timestamp": "2026-04-20T11:58:15.585Z"
+    },
+    {
+      "name": "CDP Network monitoring",
+      "status": "pass",
+      "message": "Network requests tracked",
+      "details": {},
+      "timestamp": "2026-04-20T11:58:16.627Z"
+    },
+    {
+      "name": "CDP Performance metrics",
+      "status": "pass",
+      "message": "",
+      "details": {
+        "timing": {
+          "dns": 0,
+          "connect": 0
+        }
+      },
+      "timestamp": "2026-04-20T11:58:16.629Z"
+    },
+    {
+      "name": "CDP Accessibility tree",
+      "status": "pass",
+      "message": "Accessibility API available",
+      "details": {},
+      "timestamp": "2026-04-20T11:58:16.629Z"
+    },
+    {
+      "name": "CDP cleanup",
+      "status": "pass",
+      "message": "",
+      "details": {},
+      "timestamp": "2026-04-20T11:58:16.726Z"
+    },
+    {
+      "name": "Server final check",
+      "status": "pass",
+      "message": "",
+      "details": {
+        "status": 200,
+        "contentLength": 2654,
+        "hasportfoli": true,
+        "hasOpenSpec": true
+      },
+      "timestamp": "2026-04-20T11:58:16.766Z"
+    }
+  ],
+  "summary": {
+    "total": 21,
+    "passed": 21,
+    "failed": 0,
+    "warnings": 0
+  }
+}

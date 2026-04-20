@@ -130,12 +130,12 @@ Everything else is deferred until the shipped portfolio actually needs it.
 
 This change is complete when all of the following are true:
 
-- [ ] `portfolio.xtdb-node/init!` starts from a clean checkout
-- [ ] `portfolio.db.seeds/seed!` populates the public content set without manual setup
-- [ ] `portfolio.db.queries/get-runtime-summary` reports meaningful seeded counts
-- [ ] core Electric sections render through XTDB-backed reads
-- [ ] Convex is no longer described as part of the active runtime story
-- [ ] external CMS or migration tracks are no longer treated as the launch database
+- [x] `portfolio.xtdb-node/init!` starts from a clean checkout
+- [x] `portfolio.db.seeds/seed!` populates the public content set without manual setup
+- [x] `portfolio.db.queries/get-runtime-summary` reports meaningful seeded counts
+- [x] core Electric sections render through XTDB-backed reads
+- [x] Convex is no longer described as part of the active runtime story
+- [x] external CMS or migration tracks are no longer treated as the launch database
 
 ---
 

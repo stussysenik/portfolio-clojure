@@ -328,7 +328,7 @@ The following capabilities are tracked separately from the current shell:
 - bitemporal timeline tooling
 - richer inspector behavior
 - Three.js-integrated public surfaces
-- Sanity-backed content flow
+- remote authoring or CMS-backed content flow
 - WASM-backed labs features
 
 ---

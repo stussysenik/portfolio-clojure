@@ -15,7 +15,7 @@
      [:meta {:name "viewport" :content "width=device-width, initial-scale=1"}]
      [:title "Designer's OS - Portfolio"]
      [:link {:rel "stylesheet" :href "/css/main.css"}]
-     [:script {:src "/threejs-bundle.js"}]]
+     [:link {:rel "stylesheet" :href "/garden.css"}]]
     
     [:body
      {:class "bg-gray-900 text-white font-sans"}

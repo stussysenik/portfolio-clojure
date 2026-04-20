@@ -1,0 +1,13 @@
+#!/bin/sh
+
+set -eu
+
+cd "$(dirname "$0")/.."
+
+echo "Building Tailwind and Garden styles..."
+npm run build:styles >/dev/null
+
+echo "Starting portfolio dev server..."
+echo "Default app port is 8080. Override with PORT, PORTFOLIO_PORT, or --port."
+echo "If a shadow-cljs server for this project is already running, it will be reused."
+exec clojure -M:dev -m dev "$@"

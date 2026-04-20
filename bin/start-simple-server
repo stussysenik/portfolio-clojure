@@ -1,0 +1,16 @@
+#!/bin/sh
+# Legacy static verification fallback.
+# This is not the normal portfolio app workflow.
+
+set -eu
+
+cd "$(dirname "$0")/.."
+
+echo "Starting legacy static verification fallback on http://localhost:3000"
+echo "This serves resources/public/index.html only."
+echo "Primary workflow:"
+echo "  ./bin/dev   # active Electric shell"
+echo "  ./bin/prod  # prod-like local verification"
+echo ""
+
+exec clojure -M -m portfolio.simple-server

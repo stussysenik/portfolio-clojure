@@ -36,7 +36,9 @@
    {:id "gifts" :label "Gifts" :route "/gifts" :category "layout"
     :view-mode "list" :animation-bg "none" :animation-speed 1 :animation-opacity 0.5 :immune false}
    {:id "os" :label "OS" :route "/os" :category "layout"
-    :view-mode "desktop" :animation-bg "none" :animation-speed 1 :animation-opacity 0.5 :immune false}])
+    :view-mode "desktop" :animation-bg "none" :animation-speed 1 :animation-opacity 0.5 :immune false}
+   {:id "topology" :label "Topology" :route "/topology" :category "layout"
+    :view-mode "grid" :animation-bg "none" :animation-speed 1 :animation-opacity 0.5 :immune false}])
 
 (defn get-section [id]
   (first (filterv #(= (:id %) id) section-registry)))

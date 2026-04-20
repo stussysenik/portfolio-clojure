@@ -6,7 +6,7 @@
 > **Author**: @stussysenik
 > **Parent Spec**: `00-projectile`
 > **Related Specs**: `01-electric-runtime`, `03-frontend-architecture`, `05-backend-architecture`, `08-garden-css`
-> **Related Files**: `bin/build`, `bin/dev`, `bin/prod`, `package.json`, `Dockerfile`, `.dockerignore`
+> **Related Files**: `bin/build`, `bin/dev`, `bin/prod`, `package.json`, `Dockerfile`, `.dockerignore`, `tests/browser-smoke.cjs`
 
 ---
 
@@ -132,6 +132,7 @@ The deployment path is considered healthy when all of the following are true:
 
 - `./bin/build` completes successfully
 - `./bin/prod` serves the portfolio shell with built assets
+- `npm run verify:browser` completes successfully against the prod-like runtime
 - `./openspec/validate.sh` succeeds
 - the worktree boundary for deployment changes is understandable
 
