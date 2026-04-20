@@ -35,6 +35,28 @@
     :item/slug "spatial-notes"
     :portfolio/item true}
    
+   ;; Gallery Items
+   {:xt/id :gallery-1
+    :gallery/item true
+    :gallery/title "Abstract Motion"
+    :gallery/category "motion"
+    :gallery/order 1
+    :gallery/imageUrl "https://picsum.photos/seed/motion1/800/600"}
+   
+   {:xt/id :gallery-2
+    :gallery/item true
+    :gallery/title "Brutalist Forms"
+    :gallery/category "design"
+    :gallery/order 2
+    :gallery/imageUrl "https://picsum.photos/seed/design1/800/600"}
+   
+   {:xt/id :gallery-3
+    :gallery/item true
+    :gallery/title "System Sculpture"
+    :gallery/category "art"
+    :gallery/order 3
+    :gallery/imageUrl "https://picsum.photos/seed/art1/800/600"}
+
    ;; System Config
    {:xt/id :system-config
     :config/type :system

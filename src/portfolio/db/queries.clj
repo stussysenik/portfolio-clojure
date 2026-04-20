@@ -39,6 +39,10 @@
 (defn get-works []
   (q '{:find [(pull work [*])] :where [[work :work/type]] :order-by [[work :work/order :asc]]}))
 
+;; Gallery
+(defn get-gallery-items []
+  (q '{:find [(pull item [*])] :where [[item :gallery/item]] :order-by [[item :gallery/order :asc]]}))
+
 ;; Time Travel
 (defn get-portfolio-as-of [date]
   (q '{:find [(pull item [*])] :where [[item :portfolio/item]] :valid-time [vt :in date :only date]} {:in [date]}))
