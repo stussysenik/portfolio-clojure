@@ -1,0 +1,18 @@
+{
+  "name": "portfolio-clojure",
+  "version": "1.0.0",
+  "description": "ClojureScript portfolio components library",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "compile": "find src/lib/clj -name '*.cljs' -exec npx squint compile {} --output-dir src/lib/clj --paths src/lib/clj \;",
+    "watch": "npx squint watch --config squint.edn",
+    "compile:all": "npx squint compile-all --config squint.edn"
+  },
+  "devDependencies": {
+    "squint-cljs": "^0.11.187"
+  },
+  "keywords": ["clojurescript", "squint", "portfolio"],
+  "author": "",
+  "license": "MIT"
+}
