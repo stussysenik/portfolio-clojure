@@ -1,15 +1,30 @@
 {
   "name": "portfolio-clojure",
   "version": "1.0.0",
-  "description": "Portfolio built with Electric Clojure, XTDB, and Tailwind CSS",
+  "private": true,
+  "description": "Portfolio built with Electric Clojure, XTDB, UIx, Tailwind CSS, and Garden CSS",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stussysenik/portfolio-clojure.git"
+  },
   "scripts": {
     "build:css": "postcss src/styles/main.css -o resources/public/css/main.css",
-    "watch:css": "postcss src/styles/main.css -o resources/public/css/main.css --watch"
+    "build:garden": "clojure -M -m portfolio.styles.theme",
+    "build:styles": "npm run build:css && npm run build:garden",
+    "watch:css": "postcss src/styles/main.css -o resources/public/css/main.css --watch",
+    "commitlint": "commitlint",
+    "hooks:install": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
+    "@commitlint/cli": "^20.5.0",
+    "@commitlint/config-conventional": "^20.5.0",
     "autoprefixer": "^10.4.19",
     "postcss": "^8.4.38",
     "postcss-cli": "^11.0.0",
+    "shadow-cljs": "2.26.2",
     "tailwindcss": "^3.4.3"
+  },
+  "dependencies": {
+    "playwright": "^1.59.1"
   }
 }

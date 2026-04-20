@@ -2,86 +2,147 @@
 
 > **ID**: `10-deployment`
 > **Type**: Infrastructure
-> **Status**: Draft
-> **Author**: @me
+> **Status**: Active
+> **Author**: @stussysenik
 > **Parent Spec**: `00-projectile`
-> **Related Files**: `Dockerfile`, `bin/build`
+> **Related Specs**: `01-electric-runtime`, `03-frontend-architecture`, `05-backend-architecture`, `08-garden-css`
+> **Related Files**: `bin/build`, `bin/dev`, `bin/prod`, `package.json`, `Dockerfile`, `.dockerignore`
 
 ---
 
-## 🎯 Summary
+## Summary
 
-This specification defines the deployment pipeline and infrastructure for the Designer's OS Portfolio, ensuring reliable, scalable, and reproducible delivery.
+The current deployment story is a **production-like local build and runtime pipeline**:
 
----
+- build styles and the Electric client bundle locally
+- serve the production shell through `clojure -M:prod -m prod`
+- allow runtime port overrides through env vars or `--port`
+- keep deployment discipline local and repo-scoped
 
-## 🏗️ Architecture
-
-The deployment strategy is based on **containerization** and **automated CI/CD**, targeting modern cloud platforms.
-
-### 1. Containerization (Docker)
-
-- **Multi-stage Builds**: Separates the build environment (Clojure CLI, dependencies) from the runtime environment (JRE) to minimize image size.
-- **Base Image**: Uses a lightweight JRE image for production.
-- **Port Mapping**: The application exposes port 3000 by default.
-
-### 2. Deployment Targets
-
-- **Railway.app**: Primary target for automated deployments from GitHub.
-- **Fly.io**: Secondary target for edge deployment and global distribution.
-- **GitHub Container Registry (GHCR)**: Used for storing versioned Docker images.
+This spec is intentionally narrower than the older Docker-and-CI aspiration. It documents what is actually operational today.
 
 ---
 
-## 🔧 Technical Components
+## Architecture
 
-### Docker Configuration Pattern
-
-```dockerfile
-FROM clojure:openjdk-17-slim-buster AS builder
-COPY . .
-RUN clojure -M:build
-
-FROM openjdk:17-slim-buster
-COPY --from=builder /app/target/app.jar .
-CMD ["java", "-jar", "app.jar"]
+```text
++------------------------------------------------------------------+
+|                     DEPLOYMENT / RELEASE FLOW                     |
++------------------------------------------------------------------+
+|                                                                  |
+|  Source tree                                                     |
+|    |                                                             |
+|    v                                                             |
+|  +-----------------------+                                       |
+|  | npm run build:styles  |  Tailwind + Garden output             |
+|  +-----------+-----------+                                       |
+|              |                                                   |
+|              v                                                   |
+|  +-----------------------+                                       |
+|  | shadow-cljs release   |  production browser bundle            |
+|  | build :prod           |                                       |
+|  +-----------+-----------+                                       |
+|              |                                                   |
+|              v                                                   |
+|  +-----------------------+                                       |
+|  | clojure -M:prod -m    |  Jetty + Electric websocket           |
+|  | prod                  |                                       |
+|  +-----------+-----------+                                       |
+|              |                                                   |
+|              v                                                   |
+|  +-----------------------+                                       |
+|  | Local git policy      |  scoped commits + documented commands |
+|  | on main               |                                       |
+|  +-----------------------+                                       |
++------------------------------------------------------------------+
 ```
 
-### Build Script (`bin/build`)
+---
 
-A dedicated build script handles dependency resolution, AOT compilation, and asset preparation.
+## Build and Runtime
+
+### 1. Asset Build
+
+The supported production build entrypoint is:
+
+```bash
+./bin/build
+```
+
+That performs:
+
+1. Tailwind build into `resources/public/css/main.css`
+2. Garden build into `resources/public/garden.css`
+3. `shadow-cljs --force-spawn release prod`
+
+### 2. Prod-Like Local Runtime
+
+The supported production-like boot entrypoint is:
+
+```bash
+./bin/prod
+```
+
+Equivalent raw JVM entrypoint:
+
+```bash
+clojure -M:prod -m prod
+```
+
+The runtime serves:
+
+- `resources/public/portfolio/index.prod.html`
+- compiled browser assets from `resources/public/portfolio/js`
+- Tailwind and Garden CSS
+- the Electric websocket endpoint
+
+### 3. Port Selection
+
+The runtime supports:
+
+- `PORT`
+- `PORTFOLIO_PORT`
+- `--port <n>`
+
+If the requested port is already occupied, the runtime selects the next available local port instead of failing immediately. This keeps localhost verification and production-like testing usable in a busy workspace.
 
 ---
 
-## 📋 Integration Patterns
+## Local Delivery Discipline
 
-### 1. Continuous Deployment
-Every push to the `main` branch triggers a GitHub Action that builds the Docker image and deploys it to the primary hosting provider.
+### Conventional Commits
 
-### 2. Environment Variables
-Sensitive data (API keys, database credentials) are never stored in the image and must be provided via the hosting provider's environment management system.
+Local commits are linted through `.githooks/commit-msg` and `commitlint.config.cjs`.
 
----
+The repository expects Conventional Commits so release intent is machine-readable.
 
-## ✅ Motivation
+There is no package or registry publishing workflow in the active stack.
 
-**Problem**: Manual deployments are error-prone and lead to "it works on my machine" issues.
+The intended discipline is:
 
-**Solution**: By standardizing on Docker and automated CI/CD, we ensure that every deployment is identical and verifiable.
-
----
-
-## 🧪 Validation
-
-- **Build Success**: Verify Docker images build without errors.
-- **Startup Integrity**: Verify the container starts and the Electric server is reachable.
-- **Scaling**: Test application behavior under increased load or multiple instances.
+- use scoped local commits
+- keep the worktree understandable
+- verify `./bin/build` and `./bin/prod` before treating a change as deployment-ready
 
 ---
 
-## 📅 Timeline
+## Validation
 
-- [x] Initial Dockerfile
-- [x] Build script scaffold
-- [ ] GitHub Actions for CI
-- [ ] Production deployment to Railway
+The deployment path is considered healthy when all of the following are true:
+
+- `./bin/build` completes successfully
+- `./bin/prod` serves the portfolio shell with built assets
+- `./openspec/validate.sh` succeeds
+- the worktree boundary for deployment changes is understandable
+
+---
+
+## Intentionally Not Claimed
+
+This specification does not currently claim:
+
+- a working Docker production image
+- GitHub Actions CI/CD automation
+- registry publishing or hosted rollout orchestration
+
+Those are follow-on infrastructure tasks. The repository is production-disciplined locally first.

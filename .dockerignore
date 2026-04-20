@@ -1,0 +1,9 @@
+node_modules
+.git
+.shadow-cljs
+.clj-kondo
+.cpcache
+.lsp
+data/xtdb
+target
+tmp-*.png
