@@ -3,14 +3,17 @@
   {:electric true}
   (:require [electric.compiler :as e]
             [portfolio.db.queries :as db]
+            [portfolio.electric.components :as comps]
             [clojure.string :as str]))
 
-(set! *electric* true)
+            (set! *electric* true)
 
-(defn table-row [item]
-  (e/client
-    (e/tr {:class "group border-b border-white/5 hover:bg-white/[0.02] transition-colors"}
-      (e/td {:class "py-4 px-4 font-mono text-[10px] text-gray-500"}
+            (defn table-row [item]
+            (e/client
+             (e/tr {:class "group border-b border-white/5 hover:bg-white/[0.02] transition-colors cursor-help"
+                    :onClick #(comps/inspect! item)}
+               (e/td {:class "py-4 px-4 font-mono text-[10px] text-gray-500"}
+
             (str (or (:work/year item) "2024") "." (str/replace (format "%02d" (or (:work/month item) 1)) " " "0")))
       (e/td {:class "py-4 px-4"}
             (e/div {:class "flex items-center gap-3"}

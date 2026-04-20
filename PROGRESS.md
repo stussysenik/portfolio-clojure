@@ -106,16 +106,15 @@ Medium Priority (Main Content) - Needed for portfolio to be useful:
 
 **Medium Priority (Interactive Features)**
 11. [x] `sections/terminal.clj` - Terminal component
-12. [ ] `sections/process.clj` - Process section
-
-13. [ ] `sections/os.clj` - OS section
+12. [x] `sections/process.clj` - Process section
+13. [x] `sections/os.clj` - OS section
 14. [ ] `sections/labs.clj` - Labs section
-15. [ ] `sections/likes.clj` - Likes section
-16. [ ] `sections/minor.clj` - Minor section
-17. [ ] `sections/gifts.clj` - Gifts section
-18. [ ] `sections/talks.clj` - Talks section
+15. [x] `sections/likes.clj` - Likes section
+16. [x] `sections/minor.clj` - Minor section
+17. [x] `sections/gifts.clj` - Gifts section
+18. [x] `sections/talks.clj` - Talks section
 19. [ ] `sections/ascii.clj` - ASCII art section
-20. [ ] `sections/academia.clj` - Academia section
+20. [x] `sections/academia.clj` - Academia section
 
 **Low Priority (State Management)**
 21. [ ] `stores/controls.clj`

@@ -10,8 +10,14 @@
     (xt/await-tx node (xt/latest-submitted-tx node))))
 
 ;; Portfolio Items
-(defn get-portfolio-items []
-  (q '{:find [(pull item [*])] :where [[item :portfolio/item]] :order-by [[item :item/order :asc]]}))
+(defn get-portfolio-items [& [at]]
+  (if at
+    (q '{:find [(pull item [*])] 
+         :where [[item :portfolio/item]] 
+         :order-by [[item :item/order :asc]]
+         :valid-time {:at ?at}}
+       {:args {:?at at}})
+    (q '{:find [(pull item [*])] :where [[item :portfolio/item]] :order-by [[item :item/order :asc]]})))
 
 (defn get-portfolio-item [slug]
   (first (q '{:find [(pull item [*])] :where [[item :portfolio/item] [item :item/slug slug]]} {:in [slug]})))
@@ -36,8 +42,16 @@
   (first (q '{:find [(pull cfg [*])] :where [[cfg :config/type :system]]})))
 
 ;; Works
-(defn get-works []
-  (q '{:find [(pull work [*])] :where [[work :work/type]] :order-by [[work :work/order :asc]]}))
+(defn get-works [& [at]]
+  (if at
+    (q '{:find [(pull work [*])] 
+         :where [[work :work/type]] 
+         :order-by [[work :work/order :asc]]
+         :valid-time {:at ?at}} 
+       {:args {:?at at}})
+    (q '{:find [(pull work [*])] 
+         :where [[work :work/type]] 
+         :order-by [[work :work/order :asc]]})))
 
 ;; Gallery
 (defn get-gallery-items []

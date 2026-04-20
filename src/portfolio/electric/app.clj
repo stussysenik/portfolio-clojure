@@ -8,6 +8,8 @@
    [portfolio.sections.works :as works]
    [portfolio.sections.cv :as cv]
    [portfolio.sections.terminal :as terminal]
+   [portfolio.sections.process :as process]
+   [portfolio.sections.os :as os]
    [portfolio.electric.components :as comps]
    [clojure.string :as str]))
 
@@ -28,10 +30,12 @@
       (e/header {:class "fixed top-0 w-full z-40 bg-black/80 backdrop-blur-md border-b border-white/5 flex items-center justify-between px-6 py-3"}
         (e/div {:class "flex items-center gap-8"}
           (e/a {:href "#home" :class "font-black tracking-tighter text-xl"} "D_OS")
-          (e/nav {:class "hidden md:flex items-center gap-4"}
+          (e/nav {:class "hidden lg:flex items-center gap-4"}
             (nav-item. "Home" "/" current-page)
             (nav-item. "Works" "/works" current-page)
             (nav-item. "Terminal" "/terminal" current-page)
+            (nav-item. "Process" "/process" current-page)
+            (nav-item. "OS" "/os" current-page)
             (nav-item. "Lab" "/lab" current-page)
             (nav-item. "Inspector" "/inspector" current-page)))
         
@@ -48,7 +52,10 @@
         (e/div "© 2024 STUSSYSENIK")
         (e/div {:class "flex gap-4"}
           (e/span "BITEMPORAL: ENABLED")
-          (e/span "ELECTRIC: V3"))))))
+          (e/span "ELECTRIC: V3")))
+      
+      ;; Global Overlays
+      [comps/inspector]]))
 
 (defn inspector-view []
   (e/client
@@ -94,6 +101,8 @@
          :works [works/works-section]
          :cv [cv/cv-section]
          :terminal (e/div {:class "p-8 md:p-16 max-w-5xl mx-auto"} [terminal/terminal-section])
+         :process [process/process-section]
+         :os [os/os-section]
          :lab (e/div {:class "p-16"} (e/h1 "The Lab") (e/p "Experimenting with WASM and WebGPU..."))
          :inspector [inspector-view]
          [hero/hero-section])

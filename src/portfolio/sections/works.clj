@@ -3,13 +3,15 @@
   {:electric true}
   (:require [electric.compiler :as e]
             [portfolio.db.queries :as db]
-            [portfolio.components.works-table :as table]))
+            [portfolio.components.works-table :as table]
+            [portfolio.electric.components :as comps]))
 
 (set! *electric* true)
 
 (defn work-card [item]
   (e/client
-    (e/div {:class "group relative bg-designer-gray p-6 rounded-none border border-white/10 hover:border-white/40 transition-all cursor-pointer"}
+    (e/div {:class "group relative bg-designer-gray p-6 rounded-none border border-white/10 hover:border-white/40 transition-all cursor-help"
+            :onClick #(comps/inspect! item)}
       (e/div {:class "aspect-video bg-black/50 mb-4 overflow-hidden"}
         ;; Placeholder for project image/canvas
         (e/div {:class "w-full h-full flex items-center justify-center text-gray-800 font-mono text-xs"}
@@ -23,7 +25,8 @@
 
 (defn works-section []
   (e/client
-    (let [items (e/server (db/get-works))]
+    (let [as-of (e/watch comps/!as-of)
+          items (e/server (db/get-works as-of))]
       (e/div {:class "p-8 md:p-16 max-w-7xl mx-auto"}
         (e/div {:class "flex items-baseline justify-between mb-12 border-b border-white/10 pb-4"}
           (e/h2 {:class "text-3xl font-black uppercase tracking-tighter"} "Selected Works")
