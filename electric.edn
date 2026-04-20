@@ -1,0 +1,27 @@
+{:electric
+ {:app-name "portfolio"
+  :build-targets [:browser :server]
+  :static-path "resources/public"
+  :auto-reload true
+  :verbal true
+  
+  ;; HTML template with Tailwind (we'll use Garden but keep option for Tailwind)
+  :html-template
+  {:doctype "html"
+   :html
+   [{:attrs {:lang "en"}}
+    [:head
+     [:meta {:charset "utf-8"}]
+     [:meta {:name "viewport" :content "width=device-width, initial-scale=1"}]
+     [:title "Designer's OS - Portfolio"]
+     [:link {:rel "stylesheet" :href "/garden.css"}]
+     [:script {:src "https://cdn.tailwindcss.com"}]  ; Optional Tailwind CDN
+     [:script {:src "/threejs-bundle.js"}]]
+    
+    [:body
+     {:class "bg-gray-900 text-white font-sans"}
+     "%s"]]]}
+  
+  ;; Garden CSS generation
+  :garden
+  {:output-to "resources/public/garden.css"}}
