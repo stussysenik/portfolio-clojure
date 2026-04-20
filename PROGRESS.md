@@ -75,7 +75,7 @@
 | **Three.js** | 1 | 1 | 0 | ✅ Complete |
 | **Sanity** | 1 | 1 | 0 | ✅ Complete |
 | **WASM** | 1 | 1 | 0 | ✅ Complete |
-| **Sections** | 13 | 4 | 9 | 🔄 In Progress |
+| **Sections** | 13 | 7 | 6 | 🔄 In Progress |
 | **Admin** | 6 | 0 | 6 | ⏳ Pending |
 | **Command OS** | 4 | 0 | 4 | ⏳ Pending |
 | **Components** | 2 | 1 | 1 | 🔄 In Progress |
@@ -93,9 +93,9 @@
 
 **Medium Priority (Main Content)** - Needed for portfolio to be useful:
 5. [x] `sections/works.clj` - Works/Projects section
-6. [ ] `sections/blog.clj` - Blog section
+6. [x] `sections/blog.clj` - Blog section
 7. [x] `sections/cv.clj` - CV/Resume section
-8. [ ] `sections/gallery.clj` - Gallery section
+8. [x] `sections/gallery.clj` - Gallery section
 9. [x] `components/donut.clj` - ASCII donut animation
 10. [ ] `components/works_table.clj` - Works table component
 
