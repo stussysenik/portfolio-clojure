@@ -2,7 +2,7 @@
 
 > **ID**: `05-backend-architecture`
 > **Type**: Architecture
-> **Status**: Draft
+> **Status**: Active
 > **Author**: @me
 > **Parent Spec**: `00-projectile`
 > **Related Specs**: `01-electric-runtime`, `02-xtdb-schema`
@@ -25,7 +25,7 @@ The system uses a simple `delay` based singleton for the database node and an ex
 
 - **XTDB Node**: Started using configuration from `xtdb.edn`.
 - **Electric Server**: Started using configuration from `electric.edn`.
-- **Initialization**: Automatically submits initial schema from `xtdb.edn` on startup.
+- **Initialization**: Automatically submits initial schema and seeds initial data via `portfolio.db.seeds` on startup.
 
 ### 2. Database Layer (`portfolio.db.queries`)
 
@@ -101,5 +101,7 @@ Server-side exceptions in Electric are caught and can be handled via standard Cl
 
 - [x] Initial XTDB setup
 - [x] Query layer implementation
+- [x] Seeding engine (`src/portfolio/db/seeds.clj`)
 - [ ] Admin sync engine refinement
-- [ ] Production-ready Docker configuration
+- [x] Production-ready Docker configuration
+

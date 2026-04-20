@@ -94,6 +94,6 @@ Nix ensures that the exact same versions of all dependencies are used in every e
 
 ## 📅 Timeline
 
-- [ ] Create `flake.nix`
+- [x] Create `flake.nix`
 - [ ] Configure `devShell` with all required compilers
 - [ ] Add `direnv` support for automatic shell loading
