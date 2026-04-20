@@ -7,6 +7,7 @@
    [portfolio.sections.hero :as hero]
    [portfolio.sections.works :as works]
    [portfolio.sections.cv :as cv]
+   [portfolio.sections.terminal :as terminal]
    [portfolio.electric.components :as comps]
    [clojure.string :as str]))
 
@@ -30,6 +31,7 @@
           (e/nav {:class "hidden md:flex items-center gap-4"}
             (nav-item. "Home" "/" current-page)
             (nav-item. "Works" "/works" current-page)
+            (nav-item. "Terminal" "/terminal" current-page)
             (nav-item. "Lab" "/lab" current-page)
             (nav-item. "Inspector" "/inspector" current-page)))
         
@@ -91,6 +93,7 @@
          :home [hero/hero-section]
          :works [works/works-section]
          :cv [cv/cv-section]
+         :terminal (e/div {:class "p-8 md:p-16 max-w-5xl mx-auto"} [terminal/terminal-section])
          :lab (e/div {:class "p-16"} (e/h1 "The Lab") (e/p "Experimenting with WASM and WebGPU..."))
          :inspector [inspector-view]
          [hero/hero-section])

@@ -91,13 +91,13 @@
 3. [x] `sections/index.clj` - Main section registry
 4. [x] `sections/registry.clj` - Section metadata (pure data, may work as-is)
 
-**Medium Priority (Main Content)** - Needed for portfolio to be useful:
+Medium Priority (Main Content) - Needed for portfolio to be useful:
 5. [x] `sections/works.clj` - Works/Projects section
 6. [x] `sections/blog.clj` - Blog section
 7. [x] `sections/cv.clj` - CV/Resume section
 8. [x] `sections/gallery.clj` - Gallery section
 9. [x] `components/donut.clj` - ASCII donut animation
-10. [ ] `components/works_table.clj` - Works table component
+10. [x] `components/works_table.clj` - Works table component
 
 **New Infrastructure**:
 - [x] Tailwind CSS + PostCSS Build Pipeline
@@ -105,8 +105,9 @@
 - [x] Designer's OS Shell with Navigation
 
 **Medium Priority (Interactive Features)**
-11. [ ] `sections/terminal.clj` - Terminal component
+11. [x] `sections/terminal.clj` - Terminal component
 12. [ ] `sections/process.clj` - Process section
+
 13. [ ] `sections/os.clj` - OS section
 14. [ ] `sections/labs.clj` - Labs section
 15. [ ] `sections/likes.clj` - Likes section

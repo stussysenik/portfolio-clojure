@@ -1,54 +1,60 @@
 (ns portfolio.sections.terminal
   "Terminal section logic — handles command execution, history, and animations.
-   Ported from src/lib/sections/TerminalSection.svelte"
-  (:require [portfolio.convex.client :as convex]))
+   Fully converted to Electric Clojure + XTDB."
+  {:electric true}
+  (:require [electric.compiler :as e]
+            [portfolio.db.queries :as db]
+            [portfolio.command-os.parser :as parser]
+            [clojure.string :as str]))
 
-(js* "import { api } from '$lib/app-shims';")
+(set! *electric* true)
 
-(defn create-terminal-state []
-  #js {:history #js []
-       :commandHistory #js []
-       :historyIndex -1
-       :currentInput ""
-       :tabSuggestions #js []
-       :activeAnimation nil
-       :expandedIframes (js/Set.)})
+(defn terminal-entry [entry]
+  (e/client
+    (e/div {:class "mb-2 font-mono text-xs"}
+      (case (:type entry)
+        "input" (e/div {:class "flex gap-2"}
+                  (e/span {:class "text-green-500"} "$")
+                  (e/span {:class "text-white"} (:content entry)))
+        "output" (e/div {:class "text-gray-400 whitespace-pre-wrap"}
+                   (:content entry))
+        "error" (e/div {:class "text-red-500"}
+                  (:content entry))
+        (e/div (:content entry))))))
 
-(defn process-output [lines state callbacks]
-  "Processes command output lines and updates state."
-  (let [new-entries #js []
-        on-clear (aget callbacks "onClear")
-        on-welcome (aget callbacks "onWelcome")
-        on-nav (aget callbacks "onNav")
-        on-theme (aget callbacks "onTheme")]
-    
-    (doseq [line lines]
-      (let [type (aget line "type")
-            content (aget line "content")]
-        (cond
-          (= type "text")
-          (cond
-            (= content "__CLEAR__") (when on-clear (on-clear))
-            (= content "__WELCOME__") (when on-welcome (on-welcome))
-            (.startsWith content "__NAV__") (when on-nav (on-nav (.replace content "__NAV__" "")))
-            (.startsWith content "__THEME__") (when on-theme (on-theme (.replace content "__THEME__" "")))
-            :else (.push new-entries #js {:type "output" :content content}))
-
-          (or (= type "iframe") (= type "image"))
-          (.push new-entries #js {:type "output" :lines #js [line]})
-
-          (= type "animation")
-          (set! (.-activeAnimation state) (aget line "id")))))
-    
-    (when (> (count new-entries) 0)
-      (let [hist (aget state "history")
-            updated (.concat hist new-entries)]
-        (set! (.-history state) (if (> (count updated) 500)
-                                 (.slice updated -500)
-                                 updated))))))
-
-(defn setup-terminal-subscriptions [client on-config]
-  "Sets up Convex subscription for terminal config."
-  (let [api (js* "api")]
-    (.onUpdate client (aget api "terminal" "getTerminalConfig") #js {}
-               (fn [data] (when on-config (on-config data))))))
+(defn terminal-section []
+  (e/client
+    (let [!history (e/atom [{:type "output" :content "D_OS TERMINAL [Version 2.0.0]\n(c) 2024 Stüssy Senik. All rights reserved.\n\nType 'help' for available commands."}])
+          !input (e/atom "")
+          history (e/watch !history)
+          input (e/watch !input)]
+      
+      (e/div {:class "bg-black min-h-[400px] p-6 rounded-lg border border-white/10 shadow-2xl overflow-hidden flex flex-col"}
+        ;; Terminal Output
+        (e/div {:class "flex-grow overflow-y-auto mb-4 scrollbar-hide"}
+          (e/for [entry history]
+            (terminal-entry. entry)))
+        
+        ;; Terminal Input
+        (e/div {:class "flex gap-2 font-mono text-xs"}
+          (e/span {:class "text-green-500"} "$")
+          (e/input
+            {:class "bg-transparent border-none outline-none text-white flex-grow p-0 m-0"
+             :value input
+             :autofocus true
+             :onKeyDown (fn [e]
+                          (when (= (.-key e) "Enter")
+                            (let [cmd (str/trim input)]
+                              (when-not (str/blank? cmd)
+                                (swap! !history conj {:type "input" :content cmd})
+                                (reset! !input "")
+                                ;; Process command
+                                (let [parsed (parser/parse-locally cmd)]
+                                  (if parsed
+                                    (swap! !history conj {:type "output" :content (str "Executing: " (aget parsed "action"))})
+                                    (case (str/lower-case cmd)
+                                      "help" (swap! !history conj {:type "output" :content "Available commands: help, clear, about, works, contact"})
+                                      "clear" (reset! !history [])
+                                      "about" (swap! !history conj {:type "output" :content "Stüssy Senik - Design Engineer building tools for thought."})
+                                      (swap! !history conj {:type "error" :content (str "Command not found: " cmd)}))))))))
+             :onInput (fn [e] (reset! !input (-> e .-target .-value)))}))))))

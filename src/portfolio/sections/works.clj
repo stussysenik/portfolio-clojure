@@ -2,7 +2,8 @@
   "Works section — Portfolio Gallery"
   {:electric true}
   (:require [electric.compiler :as e]
-            [portfolio.db.queries :as db]))
+            [portfolio.db.queries :as db]
+            [portfolio.components.works-table :as table]))
 
 (set! *electric* true)
 
@@ -28,6 +29,12 @@
           (e/h2 {:class "text-3xl font-black uppercase tracking-tighter"} "Selected Works")
           (e/span {:class "font-mono text-xs text-gray-500"} (str "COUNT: " (count items))))
         
-        (e/div {:class "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"}
-          (e/for [item items]
-            (work-card. item)))))))
+        ;; Featured Grid
+        (e/div {:class "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-24"}
+          (e/for [item (filter :work/featured items)]
+            (work-card. item)))
+
+        ;; Detailed Table
+        (e/div {:class "mt-24"}
+          (e/h3 {:class "text-xs font-mono text-gray-500 uppercase tracking-widest mb-8 border-l-2 border-white/20 pl-4"} "Archive / All Entries")
+          (table/works-table.))))))
